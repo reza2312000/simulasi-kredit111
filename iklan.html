@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+
+<!-- RESPONSIVE BIAR BAGUS DI HP -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Simulasi Kredit MUF</title>
+
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background:#f5f5f5;
+  margin:0;
+}
+
+.container {
+  width:90%;
+  max-width:420px;
+  margin:20px auto;
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+.logo {
+  width:160px;
+  display:block;
+  margin:0 auto 10px;
+}
+
+h1 {
+  text-align:center;
+  color:#003a8f;
+  font-size:20px;
+}
+
+input, select {
+  width:100%;
+  padding:12px;
+  margin:8px 0;
+  border-radius:8px;
+  border:1px solid #ccc;
+  font-size:14px;
+}
+
+button {
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:8px;
+  font-size:16px;
+  cursor:pointer;
+}
+
+.btn-hitung {
+  background:#003a8f;
+  color:white;
+}
+
+.btn-wa {
+  background:#25D366;
+  color:white;
+}
+
+.result {
+  margin-top:15px;
+  text-align:center;
+  font-weight:bold;
+  font-size:16px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <!-- LOGO -->
+  <img src="gambar/Mandiri-Utama-Finance.jpg" class="logo">
+
+  <h1>Simulasi Kredit</h1>
+
+  <select id="jenis">
+    <option value="motor">Motor</option>
+    <option value="mobil">Mobil</option>
+  </select>
+
+  <input type="number" id="pinjaman" placeholder="Masukkan pinjaman">
+
+  <select id="tenor">
+    <option value="12">12 Bulan</option>
+    <option value="18">18 Bulan</option>
+    <option value="24">24 Bulan</option>
+    <option value="30">30 Bulan</option>
+    <option value="36">36 Bulan</option>
+  </select>
+
+  <button class="btn-hitung" onclick="hitung()">Hitung Cicilan</button>
+
+  <div class="result" id="hasil"></div>
+
+  <button class="btn-wa" onclick="kirimWA()">Ajukan via WhatsApp</button>
+
+</div>
+
+<script>
+// DATA MOTOR
+const motor = {
+  6000000:{12:785000,18:582000,24:473000,30:421000,36:379000},
+  7000000:{12:888000,18:656000,24:534000,30:473000,36:427000},
+  8000000:{12:991000,18:731000,24:595000,30:526000,36:475000},
+  9000000:{12:1100000,18:813000,24:661000,30:586000,36:529000},
+  10000000:{12:1203000,18:887000,24:722000,30:639000,36:576000},
+  12000000:{12:1417000,18:1046000,24:851000,30:754000,36:680000},
+  15000000:{12:1736000,18:1282000,24:1044000,30:924000,36:834000}
+};
+
+// DATA MOBIL
+const mobil = {
+  50000000:{12:5157000,18:2921000,24:2142000,30:1800000,36:1573000},
+  100000000:{12:9871000,18:5550000,24:4069000,30:3399000,36:2970000},
+  150000000:{12:14644000,18:8239000,24:6041000,30:5049000,36:4411000},
+  200000000:{12:19425000,18:10937000,24:8019000,30:6706000,36:5858000},
+  250000000:{12:24207000,18:13634000,24:9996000,30:8363000,36:7306000}
+};
+
+function cariTerdekat(data, pinjaman) {
+  let keys = Object.keys(data);
+  return keys.reduce((prev, curr) =>
+    Math.abs(curr - pinjaman) < Math.abs(prev - pinjaman) ? curr : prev
+  );
+}
+
+function hitung() {
+  let jenis = document.getElementById("jenis").value;
+  let pinjaman = document.getElementById("pinjaman").value;
+  let tenor = document.getElementById("tenor").value;
+
+  if(!pinjaman){
+    alert("Masukkan jumlah pinjaman dulu");
+    return;
+  }
+
+  let data = jenis === "motor" ? motor : mobil;
+  let pinjamanTerdekat = cariTerdekat(data, pinjaman);
+  let cicilan = data[pinjamanTerdekat][tenor];
+
+  document.getElementById("hasil").innerText =
+    `Cicilan: Rp ${cicilan.toLocaleString()} / bulan`;
+}
+
+function kirimWA() {
+  let jenis = document.getElementById("jenis").value;
+  let pinjaman = document.getElementById("pinjaman").value;
+  let tenor = document.getElementById("tenor").value;
+  let hasil = document.getElementById("hasil").innerText;
+
+  let pesan = `Halo, saya mau ajukan kredit ${jenis}
+Pinjaman: Rp ${pinjaman}
+Tenor: ${tenor} bulan
+${hasil}`;
+
+  let url = `https://wa.me/6283181219616?text=${encodeURIComponent(pesan)}`;
+  window.open(url);
+}
+</script>
+
+</body>
+</html>
